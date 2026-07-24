@@ -18,7 +18,7 @@ When you open an existing project with an AI, have it do this **first**, and rep
 
 - [ ] **What is this?** Read the README and any docs. What does the app do?
 - [ ] **What's the stack?** Language, framework, key libraries. (You don't need to understand it — you need it written down.)
-- [ ] **Where does it live?** Hosting provider, and what's the deploy process (push to main? manual? preview URLs)?
+- [ ] **Where does it live?** Hosting provider, and what's the deploy process (push to which branch? manual deploy? preview URLs)?
 - [ ] **What's the database?** Which one, and does it hold real data?
 - [ ] **What environment variables does it need?** (Look for `.env.example` or a config doc.) These are the secrets/settings the app can't run without.
 - [ ] **What branch is "live"?** What's the current branch, and which branch is production?
@@ -35,8 +35,22 @@ Only after this report do you let the AI plan a change.
 - **Don't refactor before understanding.** "This code is messy, let me clean it up" is how working apps break. Refactor only with a clear reason and the normal Plan → Build → Verify loop.
 - **Don't upgrade dependencies casually.** "Let me update these packages" can break the build in non-obvious ways. Treat any upgrade as its own scoped, verified change.
 - **Don't touch the database structure** until you know what data is real and whether there's a backup (Rail 4).
-- **Don't assume the deploy is safe.** Confirm whether merging to `main` ships to real users *before* you merge anything.
+- **Don't assume the deploy is safe.** Confirm which branch accepts finished work and what action ships to real users *before* you merge anything.
 - **Don't reformat the whole codebase.** Mass formatting changes bury the actual change and make review impossible.
+
+---
+
+## Cleaning up branch sprawl
+
+If the repo already has too many branches, do not start by deleting. Start with an inventory so the team agrees which branches matter.
+
+1. Ask the AI to list all remote branches with last commit date, author, merged/unmerged status against the declared integration branch, associated PR if any, and head SHA.
+2. Classify each branch as **keep**, **merge/PR**, **park**, or **delete**.
+3. Keep only the declared default/integration/production branches, active release branches, and currently assigned task branches.
+4. Park uncertain branches by writing the reason, owner, head SHA, and revisit date in the project state/checkpoint.
+5. Delete branches that are already merged, superseded by another branch, abandoned experiments, duplicate AI attempts, or have no owner and no acceptance path.
+
+For cleanup commands, have the AI show the manifest first and wait for your approval before deleting remote branches. A safe prompt is: *"Inventory this repo's remote branches against the declared integration branch. Do not delete anything. Produce a keep/merge/park/delete table with evidence and exact deletion commands for review."*
 
 ---
 
