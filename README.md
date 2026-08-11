@@ -44,6 +44,7 @@ references/
   08-context-and-thread-management.md  When a chat goes slow/stale: fork cleanly, lose nothing.
   09-quality-lenses.md        UI / UX / Copy / Code checklists so the result is good, not just safe.
   10-companion-rulesets.md    Curated AI-agent rulesets to plug in per discipline (+ how to adopt safely).
+  11-right-sizing-and-the-brake.md  Deploy-gated diligence + the brake: match effort to the deploy, and stop looping.
 templates/
   AGENTS.md                   Drop in your project root. Many AI tools read it automatically.
   CLAUDE.md                   Thin pointer for Claude Code → follows AGENTS.md.

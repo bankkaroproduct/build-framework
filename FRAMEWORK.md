@@ -70,6 +70,18 @@ See `references/03-verification-shipping.md`.
 
 ---
 
+## How much process? Match it to the deploy, and know when to stop
+
+The five steps above are the *most* process you ever apply, not the amount you apply every time. Two ideas keep it right-sized.
+
+**Diligence is deploy-gated, not code-gated.** Writing code and pushing it to your repo is not shipping. The repo is your backup and your collaboration point; a push reaches no real user. So a turn that ends at "pushed to the repo" needs only the light path: it builds, and the focused checks for the thing you changed pass. The heavy apparatus (an independent cold review, full test suites, provenance and correct-base checks, render or browser matrices, capacity and infrastructure preflight, the runbook) fires **once, at the deploy that has consequences** (your real environment, an app store, a client's server), on a single stabilized candidate. Prove each invariant once at the stage that owns it, then reuse that evidence downstream while its inputs are unchanged. The always-on safety rails below still apply at every step; this is only about when the heavy *verification* runs.
+
+**Know when to stop.** Every other rule here guards against skipping a step. This one guards against the opposite, which looks like diligence but is not: doing every step again and again on work that was already done, cutting candidate after candidate, re-verifying things whose inputs never changed. The brake is to converge the design before you freeze a candidate, never re-run a check whose inputs did not change, and set a hard stop-condition (say, a second candidate, a second full-suite rerun, or ~90 minutes on one fix) at which the tool **stops and asks you** "this is looping, is the scope right?" rather than grinding on. The party doing the work is the worst-placed to notice it is stuck, so the tripwire has to be external to it.
+
+Full detail, the two-zone table, and the brake rules are in `references/11-right-sizing-and-the-brake.md`.
+
+---
+
 ## What "production-grade" actually means
 
 You may not be launching to 10,000 users today. "Production-grade" isn't about scale — it's about **not building a mess you have to throw away.** An app is production-grade when:
