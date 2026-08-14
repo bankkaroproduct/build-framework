@@ -9,6 +9,9 @@
 - **Real-data or Demo:** _<Real — full rigor | Demo — throwaway data>_  (Real if it touches real data, real company infra, or real external APIs — even with no public users yet. If unsure → Real.)
 - **Hosting:** _<e.g. Vercel>_
 - **Database:** _<e.g. Supabase / Neon / none>_
+- **Default branch on GitHub:** _<e.g. main / develop / android/develop>_
+- **Integration branch for accepted work:** _<the branch feature work merges into>_
+- **Production deploy trigger:** _<e.g. merge to main / merge to develop / manual deploy from a SHA>_
 
 ## How we work here (non-negotiable)
 
@@ -30,7 +33,7 @@ This project follows the Build Framework. The human directing this work is **non
 8. **New dependencies** → justify before adding a package (needed? maintained? touches secrets/data?). → STOP before casually installing packages.
 9. **Out of depth** (payments, security, hard-to-undo data decisions) → STOP and recommend a human engineer rather than guessing.
 
-**Git habit:** build on a feature branch, test its preview URL, only merge to your **production branch (usually `main`)** when verified. That branch is always deployable. (Confirm how this project actually deploys — see `references/03-verification-shipping.md`.)
+**Git habit:** do not guess `main`. Use the branch map above. Build on one feature branch per task, branch from the declared integration branch, test/review it, merge only after the human gate, then delete the task branch. Long-lived branches should be limited to the declared default/integration/production/release branches.
 
 **Explain in plain English first**, then leave a short technical trail (files changed, commands run + results, deps added, env vars added, migrations, known risks) so a future engineer isn't doing archaeology.
 

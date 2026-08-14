@@ -20,20 +20,20 @@ Answer one question and write the answer at the top of your project's `AGENTS.md
 ## Step 1: One repo, clear structure
 
 - One app = one Git repository. Don't mix two apps in one repo.
-- Your **production branch (usually `main`)** = always deployable. If it's on that branch, it should work.
-- New features go on a **branch** (e.g. `feature/login`), not directly on the production branch.
-- Most hosting (like Vercel) gives every branch its own **preview URL** automatically. That preview is where you test. The production branch is what goes to real users. (Confirm your *actual* deploy trigger — see `03-verification-shipping.md`; it isn't always "merge to main.")
+- Write down the project's **branch map** before anyone builds: default branch on GitHub, integration branch for accepted work, and production deploy trigger. These may be `main`, `develop`, `android/develop`, or a manual deploy-from-SHA process. Do not guess.
+- New features go on a **task branch** (e.g. `feature/login`) created from the declared integration branch, not directly on the integration or production branch.
+- Most hosting (like Vercel) gives every branch its own **preview URL** automatically. That preview is where you test. The production branch/trigger is what goes to real users. (Confirm your *actual* deploy trigger — see `03-verification-shipping.md`; it is not always "merge to main.")
 
-You don't need to understand Git deeply. You need exactly this rule: **build on a branch, test the preview, only merge to your production branch when it works.**
+You don't need to understand Git deeply. You need exactly this rule: **build on one task branch, test the preview, merge only into the declared integration/production path when it works, then delete the task branch after acceptance.**
 
 ---
 
 ## Step 2: Hosting + database
 
-- **Hosting** (Vercel, Netlify, etc.): connect it to your GitHub repo once. After that, every push gives you a preview; merging to your production branch updates production (confirm that's actually how yours deploys — see `03-verification-shipping.md`).
+- **Hosting** (Vercel, Netlify, etc.): connect it to your GitHub repo once. After that, every push gives you a preview; merging to your declared production branch or running your declared deploy process updates production (confirm that's actually how yours deploys — see `03-verification-shipping.md`).
 - **Database**: pick a managed one (Supabase, Neon, PlanetScale, etc.) so you're not running servers. Managed databases handle backups and security patches for you.
 - **Use a separate database for preview vs production.** Your test/preview environment must point at a **non-production** database with **sandbox** API keys — never the real one. A preview wired to your real database can delete real data while you think you're "just testing." (This is safety Rail 3 — `04-safety-rails.md`.)
-- Write down — in `AGENTS.md` — which hosting and which database this project uses, so every AI session knows.
+- Write down — in `AGENTS.md` — which hosting, database, branch map, and deploy trigger this project uses, so every AI session knows.
 
 ---
 
@@ -89,7 +89,7 @@ Once setup is done, every piece of work follows the loop in `FRAMEWORK.md` (Clas
 ## Checklist before you build a single feature
 
 - [ ] Classified real-vs-demo (using the sharper rule), written in `AGENTS.md`
-- [ ] Repo created, production-branch + feature-branch habit understood
+- [ ] Repo created, branch map written in `AGENTS.md`, and one-task-branch habit understood
 - [ ] Hosting connected, database chosen, both noted in `AGENTS.md`
 - [ ] Preview uses a non-prod database + sandbox keys (not the real ones)
 - [ ] `.gitignore` includes `.env` / `.env.local`

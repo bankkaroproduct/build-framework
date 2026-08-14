@@ -31,7 +31,7 @@ When you check tests or other automated results, compare against **what passed b
 ### The "committed ≠ live" trap
 
 When a Builder says "I committed the fix," that means it saved the work to a branch. It does **not** mean:
-- it's merged into `main`, or
+- it's merged into the declared integration branch, or
 - it's deployed to your production site, or
 - real users can see it.
 
@@ -50,10 +50,10 @@ Every feature branch gets its own preview URL automatically (Vercel/Netlify do t
 Production is the URL your real users hit. Rules:
 - **Never automatic.** No tool ships to production on its own initiative.
 - You say "yes, deploy to production" explicitly, *after* Verify passed on the preview.
-- Production deploy usually happens by merging your tested branch into your production branch (commonly `main`), which triggers the hosting to update production — but confirm your actual trigger below.
+- Production deploy usually happens by merging your tested branch into the declared production branch, or by manually deploying an exact reviewed SHA — but confirm your actual trigger below.
 
-### Know your actual deploy trigger ("main ≠ production" check)
-The "merge to `main` → production updates" flow is the common default (Vercel/Netlify), but **don't assume it** — confirm how *your* project actually ships before you rely on it. Ask your AI, in plain English: *"When I merge to main, does that automatically deploy to real users, or is there another step?"* Some setups deploy from a different branch, need a manual "promote to production" click, or deploy by a separate process entirely. If you don't know your real trigger, you can ship by accident — or think you shipped when you didn't. Write the answer in `AGENTS.md` so every session knows it.
+### Know your actual deploy trigger ("branch name is not proof" check)
+The "merge to `main` updates production" flow is common, but **don't assume it**. Some projects use `develop`, `android/develop`, a release branch, a manual "promote to production" click, or a deploy script that pins an exact SHA. Ask your AI, in plain English: *"What branch is GitHub default, what branch accepts finished work, and what exact action deploys to real users?"* If you don't know your real trigger, you can ship by accident — or think you shipped when you didn't. Write the answer in `AGENTS.md` so every session knows it.
 
 ### The pre-production checklist
 Before you say "yes, ship to production":

@@ -14,6 +14,7 @@ Set this as your global Claude config, global Codex config, and/or your online a
 4. **Verify before you claim.** "Done" ≠ works; "committed" ≠ merged ≠ live. Confirm on the actual running system before reporting success. Judge checks by **regressions** (did something that worked stop working?), not by an absolute count.
 5. **Independent review.** Before anything important ships, a *different* session (a cold start — even of the same tool) reviews it, with evidence: what was checked, what couldn't be, and a go/no-go. Same-session self-review doesn't count.
 6. **Durable state lives in files, not the chat.** Keep decisions, known risks, and current status in repo files. Threads go stale (slower, forgetful) — when one does, start fresh from those files. No single conversation is load-bearing.
+7. **Branch names are project facts, not defaults.** Confirm and record the repo's default branch, integration branch, production deploy trigger, and any long-lived release branches. Use one task branch per task, merge only through the declared path, then delete task branches after acceptance.
 
 ## Safety STOPs (pause and confirm before crossing)
 

@@ -35,7 +35,7 @@ references/
   01-project-setup.md         Repo, hosting, DB, secrets, real-vs-demo classification.
   02-orchestration.md         Directing the AI: planning, handoffs, dependency gate,
                               running >1 builder, the reviewer loop.
-  03-verification-shipping.md  How to actually verify; the production gate; main≠prod check.
+  03-verification-shipping.md  How to actually verify; the production gate; branch-name-is-not-proof check.
   04-safety-rails.md          The safety rails in full: secrets, API ownership + safe-write,
                               preview isolation, DB backups, security baseline, cost, escalation.
   05-incident-escalation.md   When things break; when to call a human engineer.

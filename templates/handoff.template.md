@@ -10,7 +10,7 @@ This block removes ambiguity for the AI Builder. The prose sections below restat
 role: builder            # builder | reviewer | planner
 work_id: <short-slug>    # e.g. login-reset-v1
 branch: <feature-branch> # the ONLY branch this builder commits to
-base_branch: <e.g. main> # what it branched from (your production branch, usually main)
+base_branch: <e.g. develop> # what it branched from; use this project's declared integration branch, never guess
 allowed_paths:           # the ONLY paths this builder may edit
   - <path/glob>
 forbidden_paths:         # never touch, even if it seems helpful
@@ -49,6 +49,11 @@ verification_required: true   # work is not "done" until verified on the running
 ## Environment / data this touches
 - <which environment (local / preview / prod) and which database/API keys. Preview must use non-prod DB + sandbox keys.>
 
+## Branch contract
+- The project branch map says accepted work merges into: <branch>
+- This task branch was created from: <base branch + SHA>
+- Delete this task branch after it is merged and accepted: yes
+
 ## Acceptance checks (how we'll know it worked)
 - [ ] <concrete, observable — e.g. "clicking Save stores the note and it survives a refresh">
 - [ ] <a failure case behaves gracefully — e.g. "empty form shows an error, doesn't crash">
@@ -75,6 +80,7 @@ When done, summarize **in plain English first**:
 - What you actually changed (behavior, in plain words)
 - Anything you skipped or couldn't do
 - Whether it's on a branch only, or merged — and confirm it is NOT yet on production unless explicitly told
+- Whether the task branch can now be deleted, or why it must stay
 - Any STOP condition you hit
 
 Then a short **technical appendix** (so a future engineer isn't doing archaeology):

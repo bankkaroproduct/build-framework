@@ -4,7 +4,7 @@
 
 ## What changed
 - **Where to look:** <branch name / pull request link / files>
-- **Base branch + commit range:** <e.g. `main`..`feature/login-reset` — so the reviewer knows exactly what's in scope>
+- **Base branch + commit range:** <e.g. `develop`..`feature/login-reset`; use this project's declared integration branch so the reviewer knows exactly what's in scope>
 - **What it's supposed to do:** <plain English>
 - **Risk level:** <low / medium / high — high = touches auth, payments, data, or external writes>
 

@@ -22,17 +22,17 @@ If a scan ever fails: it found a secret. Remove it from the code, move it to an 
 
 ---
 
-## 2. Protect the `main` branch (do this for Real-data projects)
+## 2. Protect the declared integration/production branch (do this for Real-data projects)
 
-Stops anything (including an over-eager AI) from pushing straight to `main` — your production branch — without going through a branch + check.
+Stops anything (including an over-eager AI) from pushing straight to the branch that accepts finished work or deploys real users. Do not assume that branch is `main`; use the branch map in this project's `AGENTS.md`.
 
-In your repo on GitHub → **Settings → Branches → Add branch protection rule** for `main`:
+In your repo on GitHub → **Settings → Branches → Add branch protection rule** for the declared branch, for example `main`, `develop`, `android/develop`, or your release branch:
 - Require a pull request before merging
 - Require status checks to pass (select the secret-scan check from step 1)
 
-> **Ask your AI:** *"Walk me through turning on branch protection for `main` in this GitHub repo: require a pull request and require the secret-scan check to pass before merging. Tell me exactly what to click."*
+> **Ask your AI:** *"First confirm this repo's default, integration, and production branches. Then walk me through turning on branch protection for the branch that accepts finished work: require a pull request and require the secret-scan check to pass before merging. Tell me exactly what to click."*
 
-Now `main` (production) can't be changed by accident — every change goes through a branch you tested.
+Now the important branch can't be changed by accident — every change goes through a task branch you tested.
 
 ---
 

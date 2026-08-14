@@ -10,7 +10,7 @@ A filled-in handoff and the review it produced, so you can see what "good" looks
 role: builder
 work_id: password-reset-v1
 branch: feature/password-reset
-base_branch: main
+base_branch: main  # example only; use the project's declared integration branch
 allowed_paths:
   - app/auth/**
   - components/auth/**
