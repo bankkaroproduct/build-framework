@@ -5,6 +5,7 @@
 ## What changed
 - **Where to look:** <branch name / pull request link / files>
 - **Base branch + commit range:** <e.g. `main`..`feature/login-reset` — so the reviewer knows exactly what's in scope>
+- **Exact candidate commit + tree:** <full commit SHA + full tree SHA; no branch-only references>
 - **What it's supposed to do:** <plain English>
 - **Risk level:** <low / medium / high — high = touches auth, payments, data, or external writes>
 
@@ -29,6 +30,8 @@ Don't say "looks good." Structure your answer as:
 4. **Files changed unexpectedly** — anything touched beyond what the change description implied.
 5. **Risks, worst-first** — each with *where* it is and *why* it matters. Call out anything that should go to a human engineer.
 6. **Go / No-Go** — your recommendation: safe to ship, ship-with-fixes, or do-not-ship.
+
+For a protected-staging release, also state whether the exact candidate artifact, expected live baseline, rollback artifact, deterministic smoke, project runner/supervisor and every new/changed hard gate were actually checked. Require actual immutable evidence files, not prose-only hashes. A gate is not review-ready until known-good returns `PASS`, known-bad returns `FAIL`, missing/partial evidence returns `ERROR`, runtime/attempt caps are enforced, and output is secret-free. The supervisor must prove that it records first mutation, kills hung child trees and starts rollback without a pause; rollback must be rehearsed at 180 seconds or less from the first failure. Missing evidence is **No-Go**, not a request for the Deployment Gatekeeper to investigate live.
 
 **Hard rule:** if the risk level is medium/high AND you could not actually run the change, your recommendation defaults to **No-Go** — say "not verified, do not ship until someone runs it." A risky change that nobody ran is not ready, however good the code looks.
 

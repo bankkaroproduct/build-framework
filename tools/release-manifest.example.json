@@ -1,0 +1,245 @@
+{
+  "schema_version": "1.0",
+  "release_id": "example-service-20260904-001",
+  "environment": "protected-staging",
+  "lane": "stateless_backend",
+  "authorization": {
+    "approval_reference": "approval-example-001",
+    "staging": true,
+    "production": false,
+    "approved_components": [
+      "service"
+    ]
+  },
+  "runner": {
+    "id": "bankkaro-staging-runner",
+    "version": "1.0.0",
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "components": [
+    {
+      "id": "service",
+      "repository": "https://github.com/bankkaroproduct/example-service.git",
+      "candidate": {
+        "commit": "1111111111111111111111111111111111111111",
+        "tree": "2222222222222222222222222222222222222222",
+        "artifact_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      "expected_live": {
+        "commit": "4444444444444444444444444444444444444444",
+        "tree": "5555555555555555555555555555555555555555",
+        "artifact_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "rollback": {
+        "commit": "4444444444444444444444444444444444444444",
+        "tree": "5555555555555555555555555555555555555555",
+        "artifact_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+      }
+    }
+  ],
+  "rollback_rehearsal": {
+    "evidence_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+    "proven_max_seconds": 120
+  },
+  "overlays": [],
+  "state_transition": {
+    "classification": "none",
+    "recovery_policy": "Restore the exact admitted rollback artifact atomically."
+  },
+  "timing": {
+    "admission_seconds": 120,
+    "active_window_seconds": 900,
+    "rollback_decision_seconds": 720,
+    "rollback_target_seconds": 180
+  },
+  "attestations": {
+    "linux_ci_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+    "independent_review_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+    "rollback_rehearsal_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+    "runner_conformance_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "active_gates": [
+    {
+      "id": "global-lock",
+      "version": "1.0.0",
+      "phase": "admission",
+      "hazard": "Another deployment overlaps this release.",
+      "evidence": "Exclusive staging lock receipt",
+      "predicate": "One lock is held by this release ID and no competing release exists.",
+      "timeout_seconds": 15,
+      "max_attempts": 1,
+      "failure_action": "halt_before_mutation",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "live-baseline",
+      "version": "1.0.0",
+      "phase": "admission",
+      "hazard": "Another release changed the admitted live baseline.",
+      "evidence": "Protected live commit and tracked-tree digest",
+      "predicate": "Live commit and tree equal expected_live.",
+      "timeout_seconds": 20,
+      "max_attempts": 1,
+      "failure_action": "halt_before_mutation",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "id": "configuration-contract",
+      "version": "1.0.0",
+      "phase": "admission",
+      "hazard": "Required configuration identity, ownership or modes drifted.",
+      "evidence": "Names, ownership, modes and approved digests only",
+      "predicate": "Every declared configuration invariant matches without exposing values.",
+      "timeout_seconds": 20,
+      "max_attempts": 1,
+      "failure_action": "halt_before_mutation",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "id": "private-backup",
+      "version": "1.0.0",
+      "phase": "backup",
+      "hazard": "The admitted baseline cannot be recovered after cutover.",
+      "evidence": "New private backup identity and verified digest",
+      "predicate": "A unique never-overwritten backup exists with required ownership, mode and digest.",
+      "timeout_seconds": 60,
+      "max_attempts": 1,
+      "failure_action": "halt_before_mutation",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    {
+      "id": "exact-install",
+      "version": "1.0.0",
+      "phase": "cutover",
+      "hazard": "A partial or different artifact is installed.",
+      "evidence": "Installed artifact digest and atomic target identity",
+      "predicate": "The installed bytes equal the admitted candidate artifact and the cutover is atomic.",
+      "timeout_seconds": 60,
+      "max_attempts": 1,
+      "failure_action": "rollback",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    {
+      "id": "state-transition",
+      "version": "1.0.0",
+      "phase": "cutover",
+      "hazard": "The live state transition differs from the admitted classification or recovery policy.",
+      "evidence": "Declared state-transition result and protected state identity",
+      "predicate": "The declared transition completed exactly, or classification none left state unchanged.",
+      "timeout_seconds": 20,
+      "max_attempts": 1,
+      "failure_action": "rollback",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "live-identity",
+      "version": "1.0.0",
+      "phase": "cutover",
+      "hazard": "The live target does not identify as the admitted candidate.",
+      "evidence": "Live commit, tree and artifact digest",
+      "predicate": "All live identities equal the candidate manifest.",
+      "timeout_seconds": 20,
+      "max_attempts": 1,
+      "failure_action": "rollback",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    {
+      "id": "serving-topology",
+      "version": "1.0.0",
+      "phase": "cutover",
+      "hazard": "The wrong process, worker count, listener or static target serves traffic.",
+      "evidence": "Declared process, listener and serving-path identities",
+      "predicate": "Exactly the declared serving topology points at the candidate.",
+      "timeout_seconds": 30,
+      "max_attempts": 1,
+      "failure_action": "rollback",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "id": "health-readiness",
+      "version": "1.0.0",
+      "phase": "cutover",
+      "hazard": "The candidate is not consistently ready or its declared dependency is unavailable.",
+      "evidence": "Bounded repeated readiness and dependency responses",
+      "predicate": "Every required readiness sample and dependency predicate passes.",
+      "timeout_seconds": 30,
+      "max_attempts": 1,
+      "failure_action": "rollback",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "id": "auth-contract",
+      "version": "1.0.0",
+      "phase": "cutover",
+      "hazard": "Authentication is bypassed or valid access is rejected.",
+      "evidence": "Direct non-mutating rejection and acceptance statuses",
+      "predicate": "Unauthenticated access is rejected and approved authentication is accepted.",
+      "timeout_seconds": 30,
+      "max_attempts": 1,
+      "failure_action": "rollback",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "id": "bounded-logs",
+      "version": "1.0.0",
+      "phase": "verification",
+      "hazard": "The candidate emits a declared fatal pattern or exposes protected data.",
+      "evidence": "Only the bounded log interval created by this release",
+      "predicate": "No declared fatal pattern, secret or user data appears in the bounded interval.",
+      "timeout_seconds": 30,
+      "max_attempts": 1,
+      "failure_action": "rollback",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    {
+      "id": "out-of-scope-unchanged",
+      "version": "1.0.0",
+      "phase": "verification",
+      "hazard": "The release changed a component outside its authorized scope.",
+      "evidence": "Before/after identities for declared neighboring components",
+      "predicate": "Every out-of-scope component retains its admitted identity and health.",
+      "timeout_seconds": 30,
+      "max_attempts": 1,
+      "failure_action": "rollback",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+      "id": "rollback-verification",
+      "version": "1.0.0",
+      "phase": "rollback",
+      "hazard": "Rollback does not restore exact identity, health, smoke or state integrity.",
+      "evidence": "Rollback identity, readiness, smoke and state-integrity evidence",
+      "predicate": "All admitted rollback invariants are restored within 180 seconds.",
+      "timeout_seconds": 120,
+      "max_attempts": 1,
+      "failure_action": "incident_recovery_only",
+      "secret_policy": "names-and-digests-only",
+      "certification_sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ],
+  "acceptance_smoke": {
+    "id": "public-route-smoke",
+    "version": "1.0.0",
+    "phase": "verification",
+    "hazard": "The public route does not reach the exact healthy candidate.",
+    "evidence": "One bounded same-origin request",
+    "predicate": "Expected status and release identity are returned without console or server error.",
+    "timeout_seconds": 30,
+    "max_attempts": 1,
+    "failure_action": "rollback",
+    "secret_policy": "names-and-digests-only",
+    "certification_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+  }
+}

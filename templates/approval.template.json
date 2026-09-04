@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "approval_id": "__UNIQUE_APPROVAL_ID__",
+  "approval_reference": "__EXISTING_USER_APPROVAL_REFERENCE__",
+  "release_id": "__RELEASE_ID__",
+  "manifest_sha256": "__EXACT_MANIFEST_SHA256__",
+  "environment": "protected-staging",
+  "lane": "__LANE__",
+  "components": [
+    {
+      "id": "__COMPONENT_ID__",
+      "candidate": {
+        "commit": "__CANDIDATE_COMMIT_SHA__",
+        "tree": "__CANDIDATE_TREE_SHA__",
+        "artifact_sha256": "__CANDIDATE_ARTIFACT_SHA256__"
+      }
+    }
+  ],
+  "staging": true,
+  "production": false,
+  "single_attempt": true,
+  "issued_by": "__AUTHORIZED_USER_OR_CONTROL_PLANE__",
+  "issued_at_epoch": "__ISSUED_AT_EPOCH_INTEGER__"
+}

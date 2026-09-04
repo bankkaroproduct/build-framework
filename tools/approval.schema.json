@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bankkaro.com/schemas/protected-staging-approval-v1.json",
+  "title": "BankKaro protected-staging single-attempt approval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "approval_id",
+    "approval_reference",
+    "release_id",
+    "manifest_sha256",
+    "environment",
+    "lane",
+    "components",
+    "staging",
+    "production",
+    "single_attempt",
+    "issued_by",
+    "issued_at_epoch"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "approval_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{7,79}$"},
+    "approval_reference": {"type": "string", "minLength": 8},
+    "release_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{7,79}$"},
+    "manifest_sha256": {"$ref": "#/$defs/sha256"},
+    "environment": {"const": "protected-staging"},
+    "lane": {"enum": ["frontend_only", "stateless_backend", "stateful_backend"]},
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "candidate"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,79}$"},
+          "candidate": {"$ref": "#/$defs/releaseArtifact"}
+        }
+      }
+    },
+    "staging": {"const": true},
+    "production": {"const": false},
+    "single_attempt": {"const": true},
+    "issued_by": {"type": "string", "minLength": 3, "maxLength": 120},
+    "issued_at_epoch": {"type": "integer", "minimum": 1}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "gitSha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "releaseArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "tree", "artifact_sha256"],
+      "properties": {
+        "commit": {"$ref": "#/$defs/gitSha"},
+        "tree": {"$ref": "#/$defs/gitSha"},
+        "artifact_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

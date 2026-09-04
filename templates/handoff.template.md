@@ -23,6 +23,7 @@ requires_human_stop:     # pause and ask before doing any of these
   - external_api_write
   - preview_points_at_prod_data
 verification_required: true   # work is not "done" until verified on the running app
+protected_staging_release: <true | false>
 ```
 
 ## Goal
@@ -67,6 +68,8 @@ verification_required: true   # work is not "done" until verified on the running
 ## Rollback plan (required if this changes data, auth, or an integration)
 - <how to undo this if it goes wrong — e.g. "revert the deploy to the previous version; no data migration so nothing to restore">
 
+If this will use shared protected staging, rollback must be an immutable artifact and must be rehearsed end-to-end in 180 seconds or less before handoff.
+
 ## How to verify
 <Exact steps to prove it works on the preview URL — what to click / call, what to expect.>
 
@@ -84,3 +87,22 @@ Then a short **technical appendix** (so a future engineer isn't doing archaeolog
 - Environment variables added (names only)
 - Database migrations created
 - Known risks / corners cut
+
+## Protected-staging release packet (required when `protected_staging_release: true`)
+
+Development owns this entire packet before the Deployment Gatekeeper is woken:
+
+- `release-manifest.json` validates against `tools/release-manifest.schema.json`
+- exact candidate commit, tree and artifact digest
+- exact expected live commit/tree
+- exact rollback commit, tree and artifact digest
+- actual immutable Linux CI and independent-review evidence files matching their manifest digests
+- rollback rehearsal evidence proving completion in 180 seconds or less
+- versioned runner digest, independent supervisor conformance evidence and actual gate-certification files
+- one deterministic, bounded acceptance smoke
+- no unresolved placeholders, secrets, user data or raw provider bodies
+
+The Deployment Gatekeeper does not build artifacts, run broad suites, diagnose gate defects or repair code while staging is locked.
+The manifest approval reference is not authority by itself; the gatekeeper creates the separate
+exact-manifest approval record from the user's existing approval and consumes that
+approval-reference/manifest scope once, even if its approval ID changes.

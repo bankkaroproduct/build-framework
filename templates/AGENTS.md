@@ -36,6 +36,12 @@ This project follows the Build Framework. The human directing this work is **non
 
 **"Done" ≠ "works." "Committed" ≠ "live."** Confirm on the actual running app / production URL before reporting success. Judge checks by **regressions** (did anything that worked before stop working?), not by hitting an exact test count.
 
+**Protected-staging handoff:** development never asks the Deployment Gatekeeper to reconstruct a release. Before handoff, produce a complete `release-manifest.json` from `templates/release-manifest.template.json`: exact candidate and rollback identities/artifact digests, actual immutable Linux CI and independent-review evidence files, certified bounded gates, one deterministic smoke, expected live baseline, a conforming runner/supervisor, and a rollback rehearsal proven at 180 seconds or less. Broad tests, browser matrices, provider calls, artifact creation and gate debugging happen before the deployment slot.
+
+**Deployment slot:** only the dedicated Deployment Gatekeeper mutates shared protected staging. Its exclusive slot is 15 minutes maximum: minute 12 ends all forward work unless success is already terminal; minutes 12–15 are reserved for rollback. A failed/ambiguous gate is returned to development before mutation or triggers immediate rollback after mutation. Do not hotfix, diagnose, invent commands or weaken a check under the staging lock. At minute 15, incomplete recovery becomes an incident and recovery continues—it is never abandoned for the clock. See `references/12-bounded-protected-staging.md`.
+
+The manifest's approval reference is not authority by itself. The Deployment Gatekeeper resolves the user's existing exact approval into a separate read-only exact-manifest record and consumes that approval-reference/manifest scope once even if its approval ID changes; do not request duplicate approval for the same exact manifest. Once a deployment slot starts, it runs without conversational pauses to a terminal outcome. A rejected/failed packet is reason-coded, returned to development and removed from the staging lock so the next ready release can proceed; deployment never waits for a live fix.
+
 ## Project memory (keep this updated)
 
 Short notes that should survive across sessions and tools. What's been built and key decisions:

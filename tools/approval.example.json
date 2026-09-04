@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "approval_id": "approval-example-001",
+  "approval_reference": "approval-example-001",
+  "release_id": "example-service-20260904-001",
+  "manifest_sha256": "b35a215f477636ff797439bc2bea7837b4953fa4ed38711b56f2fe416403aeb3",
+  "environment": "protected-staging",
+  "lane": "stateless_backend",
+  "components": [
+    {
+      "id": "service",
+      "candidate": {
+        "commit": "1111111111111111111111111111111111111111",
+        "tree": "2222222222222222222222222222222222222222",
+        "artifact_sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      }
+    }
+  ],
+  "staging": true,
+  "production": false,
+  "single_attempt": true,
+  "issued_by": "user:mohsin",
+  "issued_at_epoch": 1788451200
+}

@@ -10,21 +10,22 @@ This is **product-agnostic**: it doesn't assume what you're building. Any web ap
 
 ---
 
-## The mental model: three roles
+## The mental model: four roles
 
-You don't do the coding. You direct it. Think of three jobs — any AI tool can fill any of them, and sometimes you fill one yourself.
+You don't do the coding. You direct it. Think of four jobs — any AI tool can fill any of them, and sometimes you fill one yourself.
 
 | Role | What it does | Who/what fills it |
 |---|---|---|
 | **Planner** | Decides *what* to build and writes it down clearly before any code is written | You + an AI thinking partner (Claude, ChatGPT) |
 | **Builder** | Reads the plan, writes the code in your project folder, reports what it did | A coding tool that edits local files (Claude Code, Codex, Cursor) |
 | **Reviewer** | Independently checks the Builder's work before it goes live | A *different* AI — or, if you use only one tool, a **fresh cold-start session** of the same tool |
+| **Deployment Gatekeeper** | Accepts an immutable reviewed release packet, changes the declared environment once, proves the live result, or rolls back | A dedicated deployment task with the approved runner and infrastructure access |
 
 **Why separate them?** The Builder is too close to its own work to catch its own mistakes — same reason you don't proofread your own writing well. A separate Reviewer catches things the Builder is blind to. And a written Plan stops the Builder from wandering off and "improving" things you didn't ask for.
 
 **You don't need two tools to do this** — most people use just one (Claude, or Codex). One tool plays Planner and Builder in sequence; for the Reviewer, you open a **fresh "cold-start" session** of the same tool and hand it only the change to check. A session with no memory of building something reviews it honestly instead of defending it. See `TOOL_MATRIX.md`.
 
-The **handoff** (a short markdown file — see `templates/handoff.template.md`) is how the Planner tells the Builder what to do. The **review request** (`templates/review-request.template.md`) is how you ask the Reviewer to check it. Because these are just text files in your project, *any* tool can read them. That's the whole trick to staying tool-agnostic.
+The **handoff** (a short markdown file — see `templates/handoff.template.md`) is how the Planner tells the Builder what to do. The **review request** (`templates/review-request.template.md`) is how you ask the Reviewer to check it. For protected staging, development also produces an immutable **release manifest** (`templates/release-manifest.template.json`) for the Deployment Gatekeeper. Because these are just files in your project, *any* tool can read them. That's the whole trick to staying tool-agnostic.
 
 ---
 
@@ -64,9 +65,10 @@ A green checkmark, a passing test, or an AI saying "✅ done" is **not** proof. 
 
 ### 5. Ship — behind a gate
 - **Preview deploys** (a test URL nobody real uses) → ship freely, that's what they're for.
+- **Shared protected staging** → development finishes broad tests, review, actual evidence files, artifacts, a conforming runner/supervisor and rollback rehearsal first. The Deployment Gatekeeper then gets one exclusive, maximum 15-minute slot: stop forward work at minute 12 and reserve the final three minutes for rollback. No live debugging or improvised gates.
 - **Production** (the URL real users hit) → **never automatic**. You explicitly say "yes, push to production" every single time, after Verify passed.
 
-See `references/03-verification-shipping.md`.
+See `references/03-verification-shipping.md` and `references/12-bounded-protected-staging.md`.
 
 ---
 

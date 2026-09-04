@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bankkaro.com/schemas/protected-staging-release-manifest-v1.json",
+  "title": "BankKaro protected-staging release manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release_id",
+    "environment",
+    "lane",
+    "authorization",
+    "runner",
+    "components",
+    "rollback_rehearsal",
+    "overlays",
+    "state_transition",
+    "timing",
+    "attestations",
+    "active_gates",
+    "acceptance_smoke"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "release_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{7,79}$"},
+    "environment": {"const": "protected-staging"},
+    "lane": {"enum": ["frontend_only", "stateless_backend", "stateful_backend"]},
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["approval_reference", "approved_components", "staging", "production"],
+      "properties": {
+        "approval_reference": {"type": "string", "minLength": 8},
+        "approved_components": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,79}$"}
+        },
+        "staging": {"const": true},
+        "production": {"const": false}
+      }
+    },
+    "runner": {"$ref": "#/$defs/identity"},
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {"$ref": "#/$defs/component"}
+    },
+    "rollback_rehearsal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_sha256", "proven_max_seconds"],
+      "properties": {
+        "evidence_sha256": {"$ref": "#/$defs/sha256"},
+        "proven_max_seconds": {"type": "integer", "minimum": 1, "maximum": 180}
+      }
+    },
+    "overlays": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {"$ref": "#/$defs/identity"}
+    },
+    "state_transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "recovery_policy"],
+      "properties": {
+        "classification": {"enum": ["none", "backward_compatible", "reversible", "reset_to_empty"]},
+        "recovery_policy": {"type": "string", "minLength": 8, "maxLength": 300}
+      }
+    },
+    "timing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["admission_seconds", "active_window_seconds", "rollback_decision_seconds", "rollback_target_seconds"],
+      "properties": {
+        "admission_seconds": {"const": 120},
+        "active_window_seconds": {"const": 900},
+        "rollback_decision_seconds": {"const": 720},
+        "rollback_target_seconds": {"type": "integer", "minimum": 1, "maximum": 180}
+      }
+    },
+    "attestations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["linux_ci_sha256", "independent_review_sha256", "rollback_rehearsal_sha256", "runner_conformance_sha256"],
+      "properties": {
+        "linux_ci_sha256": {"$ref": "#/$defs/sha256"},
+        "independent_review_sha256": {"$ref": "#/$defs/sha256"},
+        "rollback_rehearsal_sha256": {"$ref": "#/$defs/sha256"},
+        "runner_conformance_sha256": {"$ref": "#/$defs/sha256"},
+        "provider_contract_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "active_gates": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {"$ref": "#/$defs/gate"}
+    },
+    "acceptance_smoke": {"$ref": "#/$defs/gate"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "gitSha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "gitIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "tree"],
+      "properties": {
+        "commit": {"$ref": "#/$defs/gitSha"},
+        "tree": {"$ref": "#/$defs/gitSha"}
+      }
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "sha256"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,79}$"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "releaseArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "tree", "artifact_sha256"],
+      "properties": {
+        "commit": {"$ref": "#/$defs/gitSha"},
+        "tree": {"$ref": "#/$defs/gitSha"},
+        "artifact_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "repository", "candidate", "expected_live", "rollback"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,79}$"},
+        "repository": {"type": "string", "minLength": 8, "maxLength": 300},
+        "candidate": {"$ref": "#/$defs/releaseArtifact"},
+        "expected_live": {"$ref": "#/$defs/releaseArtifact"},
+        "rollback": {"$ref": "#/$defs/releaseArtifact"}
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "phase", "hazard", "evidence", "predicate", "timeout_seconds", "max_attempts", "failure_action", "secret_policy", "certification_sha256"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,79}$"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "phase": {"enum": ["admission", "backup", "cutover", "verification", "rollback"]},
+        "hazard": {"type": "string", "minLength": 8, "maxLength": 300},
+        "evidence": {"type": "string", "minLength": 3, "maxLength": 300},
+        "predicate": {"type": "string", "minLength": 3, "maxLength": 500},
+        "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 120},
+        "max_attempts": {"type": "integer", "minimum": 1, "maximum": 2},
+        "transient_retry_reason_codes": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,63}$"}
+        },
+        "failure_action": {"enum": ["halt_before_mutation", "rollback", "incident_recovery_only"]},
+        "secret_policy": {"const": "names-and-digests-only"},
+        "certification_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

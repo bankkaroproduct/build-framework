@@ -41,10 +41,19 @@ Those are separate steps. Before you tell anyone "it's fixed/live," confirm it's
 
 ## Shipping: the production gate
 
-Two kinds of deploy. Treat them completely differently.
+Three kinds of deploy. Treat them completely differently.
 
 ### Preview deploys — ship freely
 Every feature branch gets its own preview URL automatically (Vercel/Netlify do this). Nobody real uses it. Break things there all day. This is your testing ground.
+
+### Shared protected staging — bounded release packet
+
+A long-lived shared staging server with real infrastructure, authentication, paid providers or
+company data is not an ephemeral preview. Development must finish broad verification, independent
+review, immutable candidate/rollback artifacts, actual evidence files, certified gates, a conforming
+runner/supervisor and a rollback rehearsal before handoff. A dedicated Deployment Gatekeeper then gets one exclusive 15-minute slot: forward work
+ends at minute 12 and the last three minutes are reserved for rollback. Gate diagnosis and code
+changes happen after staging is safe and unlocked. See `12-bounded-protected-staging.md`.
 
 ### Production deploys — explicit "yes," every time
 Production is the URL your real users hit. Rules:

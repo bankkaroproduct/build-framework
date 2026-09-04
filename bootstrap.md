@@ -12,7 +12,7 @@ One app = one repo.
 > **Ask your AI:** *"Create a new [type, e.g. Next.js] app called [name] and initialise a Git repository for it. Then connect it to GitHub. Walk me through anything you need me to click."*
 
 ## 2. Pull in the framework files
-Get `AGENTS.md`, `CLAUDE.md`, and `env.example` into your new project's root.
+Get `AGENTS.md`, `CLAUDE.md`, and `env.example` into your new project's root. If the project deploys to shared protected staging, also keep `release-manifest.template.json` and copy the bounded-deployment reference and tools listed below.
 
 **Terminal version** (if you're comfortable):
 ```
@@ -25,6 +25,24 @@ npx degit bankkaroproduct/build-framework/templates ./_framework-templates
 Or simplest of all: open the `build-framework` repo on GitHub and copy-paste the files in by hand. Any of these is fine.
 
 Also grab `templates/checkpoint.md` — you won't fill it yet, but you'll want it once you finish your first milestone (it's how you hand state to a fresh thread when this one gets slow — see `references/08-context-and-thread-management.md`).
+
+For a project using shared protected staging, also copy:
+
+- `templates/release-manifest.template.json`
+- `references/12-bounded-protected-staging.md`
+- `tools/README.md`
+- `tools/RUNNER-CONTRACT.md`
+- `tools/deployment_slot.py`
+- `tools/release-manifest.schema.json`
+- `tools/release-manifest.example.json`
+- `tools/approval.schema.json`
+- `tools/approval.example.json`
+- `tools/test_deployment_slot.py`
+
+Keep those paths together so the validator and certification tests remain reproducible. The project-specific release runner is separate and must be named and hashed in each completed manifest.
+
+`templates/approval.template.json` is for the separate Deployment Gatekeeper control directory only.
+Development may validate the approval boundary, but it does not issue or bundle the live approval record.
 
 ## 3. Fill in `AGENTS.md`
 Open `AGENTS.md` and fill the top section: project name, what it is, **Real-data or Demo** (if unsure → Real), hosting, database. Thirty seconds. Now every AI session knows your project and your rules.
@@ -51,3 +69,4 @@ When in doubt about any step, the detail lives in `references/`:
 - `04-safety-rails.md` — the safety rails in full (incl. security baseline + safe-write checklist)
 - `05-incident-escalation.md` — when things break, when to call an engineer
 - `06-existing-project-mode.md` — applying the framework to a project that already exists
+- `12-bounded-protected-staging.md` — the immutable release packet and 12/15-minute deployment clock

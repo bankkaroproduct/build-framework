@@ -4,11 +4,13 @@ How to get good work out of AI coding tools without writing code yourself. This 
 
 ---
 
-## The three roles, again
+## The four roles, again
 
 - **Planner** — figures out *what* to build, writes the handoff. (You + a thinking-partner AI.)
 - **Builder** — does the actual file edits. (A coding tool.)
 - **Reviewer** — independently checks. (A *different* AI.)
+- **Deployment Gatekeeper** — admits exact release packets, performs the bounded protected-staging
+  cutover and returns failed packets without becoming a development task.
 
 The reason to keep Builder and Reviewer separate: an AI that just wrote something is biased toward thinking it's correct. A fresh set of eyes — even another AI — catches what the first one missed. Use ChatGPT (with its GitHub connection) as your Reviewer while a coding tool is your Builder, or vice versa. Just don't let the same session that built it be the only one that checks it.
 
